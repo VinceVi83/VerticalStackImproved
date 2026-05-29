@@ -6,11 +6,17 @@
   "author": "Vincent Nguyen",
   "permissions": [
     "tabs",
-    "storage"
+    "storage",
+    "sidePanel"
   ],
   "action": {
-    "default_popup": "panel.html",
-    "default_title": "VerticalStackImproved"
+    "default_title": "Toggle VerticalStackImproved"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "background": {
+    "service_worker": "background.js"
   },
   "sidebar_action": {
     "default_panel": "panel.html",
