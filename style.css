@@ -1,17 +1,30 @@
-/* * VerticalStackImproved - Stylesheet
- * Author: Vincent Nguyen (VinceVi83)
- * License: MIT
- * Website: https://github.com/VinceVi83
- */
- 
- :root {
+/* ==========================================================================
+   VerticalStackImproved - Stylesheet
+   Author: Vincent Nguyen (VinceVi83)
+   License: MIT
+   Website: https://github.com/VinceVi83
+   ========================================================================== */
+
+/* --- Theme ------------------------------------------------------------- */
+:root {
   --gx-red: #ff0033;
   --bg-dark: #0a0a0a;
   --bg-card: #1a1a1a;
   --bg-hover: #252525;
   --text-main: #e0e0e0;
   --text-dim: #888;
+  --border: #333;
   --accent-glow: rgba(255, 0, 51, 0.2);
+}
+
+/* --- Base --------------------------------------------------------------- */
+body {
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  margin: 0;
+  padding: 10px;
+  user-select: none;
 }
 
 ::-webkit-scrollbar {
@@ -28,15 +41,21 @@
   background: var(--gx-red);
 }
 
-body {
-  background-color: var(--bg-dark);
-  color: var(--text-main);
-  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  margin: 0;
-  padding: 10px;
-  user-select: none;
+/* Firefox/Gecko ignores the ::-webkit-scrollbar rules above: the standard
+   properties below give the same thin dark scrollbars on Firefox >= 64. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #333 var(--bg-dark);
 }
 
+/* Keyboard focus visibility (the search input keeps its own glow). */
+button:focus-visible,
+input:focus-visible {
+  outline: 1px solid var(--gx-red);
+  outline-offset: 1px;
+}
+
+/* --- Search bar ---------------------------------------------------------- */
 .search-container {
   position: sticky;
   top: 0;
@@ -49,7 +68,7 @@ input#search {
   width: 100%;
   padding: 10px 12px;
   background: var(--bg-card);
-  border: 1px solid #333;
+  border: 1px solid var(--border);
   border-radius: 4px;
   color: white;
   box-sizing: border-box;
@@ -62,23 +81,106 @@ input#search:focus {
   outline: none;
 }
 
+/* --- View switch (By site / My Group) ------------------------------------ */
+.view-switch {
+  display: flex;
+  background: var(--bg-card);
+  border-radius: 6px;
+  padding: 2px;
+  margin-bottom: 15px;
+  border: 1px solid var(--border);
+}
+
+.view-btn {
+  flex: 1;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  padding: 6px;
+  font-size: 11px;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: 0.2s;
+  font-weight: bold;
+}
+
+.view-btn.active {
+  background: var(--gx-red);
+  color: white;
+}
+
+/* --- New group row --------------------------------------------------------- */
+.group-actions-header {
+  display: flex;
+  gap: 5px;
+  padding: 5px;
+  margin-bottom: 10px;
+}
+
+.new-group-input {
+  flex: 1;
+  padding: 5px;
+  background: #222;
+  border: 1px solid #444;
+  color: white;
+  font-size: 11px;
+}
+
+#confirm-add {
+  color: var(--gx-red);
+  font-weight: bold;
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-size: 16px;
+}
+
+/* --- Group containers -------------------------------------------------------- */
 .group-container {
   margin-bottom: 15px;
-  border-left: 2px solid #333;
+  border-left: 2px solid var(--border);
   transition: border-left 0.3s ease;
-  min-height: 30px; 
+  min-height: 30px;
 }
 
 .group-container:hover {
   border-left-color: var(--gx-red);
 }
 
+.group-container[draggable="true"] {
+  cursor: grab;
+}
+
+.group-container[draggable="true"]:active {
+  cursor: grabbing;
+}
+
 .group-header {
   display: flex;
   align-items: center;
-  padding: 5px 8px;
+  justify-content: space-between;
+  padding: 2px 8px;
   margin-bottom: 5px;
-  contain: layout; 
+  background: rgba(255, 255, 255, 0.03);
+  position: relative;
+  contain: layout;
+}
+
+.group-toggle-area {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  cursor: pointer;
+  /* 4px is the effective v1.1 value (the old `.group-header div` rule
+     overrode the 8px declared here). */
+  gap: 4px;
+  min-width: 0;
+}
+
+.group-toggle-area .arrow {
+  font-size: 8px;
+  color: var(--gx-red);
+  width: 10px;
 }
 
 .group-title {
@@ -92,29 +194,57 @@ input#search:focus {
   text-overflow: ellipsis;
 }
 
-.btn-close-group {
-  background: none;
-  border: none;
-  color: #444;
-  cursor: pointer;
-  font-size: 18px;
-  line-height: 1;
-  padding: 0 5px;
-  transition: color 0.2s;
+.group-actions-area {
+  margin-left: auto;
+  display: flex;
+  /* 4px, effective v1.1 value (same cascade reason as above). */
+  gap: 4px;
+  align-items: center;
 }
 
-.btn-close-group:hover {
+/* --- Group action buttons ------------------------------------------------------ */
+.btn-action {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  padding: 8px;
+  margin: -4px;
+  font-size: 14px;
+  line-height: 1;
+  transition: 0.2s;
+  position: relative;
+  z-index: 1000;
+  pointer-events: auto !important;
+}
+
+.btn-action:hover {
   color: var(--gx-red);
 }
 
+/* Armed "Close all tabs" confirmation (two-step destructive action). */
+.btn-action.confirm-mode {
+  background: var(--gx-red);
+  color: white;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+  animation: pulse 1s infinite;
+}
+
+/* --- Tab rows --------------------------------------------------------------------- */
 .tab-item {
   display: flex;
   align-items: center;
-  padding: 8px 10px;
+  padding: 6px 10px;
   margin: 2px 0 2px 5px;
+  gap: 8px;
   border-radius: 0 4px 4px 0;
   cursor: pointer;
   transition: background 0.15s ease;
+  position: relative;
 }
 
 .tab-item:hover {
@@ -126,10 +256,18 @@ input#search:focus {
   height: 16px;
   margin-right: 12px;
   flex-shrink: 0;
-  filter: drop-shadow(0 0 2px rgba(0,0,0,0.5));
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.5));
 }
 
-.tab-item span {
+.tab-audio-wrapper {
+  width: 16px;
+  display: flex;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.tab-title-text {
+  flex: 1;
   font-size: 13px;
   white-space: nowrap;
   overflow: hidden;
@@ -142,342 +280,204 @@ input#search:focus {
   border-right: 2px solid var(--gx-red);
 }
 
-.tab-active span {
+.tab-active .tab-title-text {
   color: white;
   font-weight: 500;
 }
 
-.btn-action {
-    background: none;
-    border: none;
-    color: var(--text-dim);
-    cursor: pointer;
-    font-size: 14px;
-    padding: 4px;       
-    transition: 0.2s;
-    position: relative; 
-    z-index: 100;       
-    pointer-events: auto !important; 
-}
-
-.btn-action:hover { color: var(--gx-red); }
-
-.group-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between; 
-    padding: 2px 8px;
-    margin-bottom: 5px;
-    background: rgba(255, 255, 255, 0.03);
-    position: relative;
-}
-
-.group-toggle-area {
-    display: flex;
-    align-items: center;
-    flex: 1;
-    cursor: pointer;
-    gap: 8px;
-    min-width: 0; 
-}
-
-.group-actions-zone {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    position: relative; 
-    z-index: 999;       
-    padding-left: 10px;
-    pointer-events: auto !important;
-}
-
-.btn-action {
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 8px;      
-    margin: -4px;      
-    font-size: 14px;
-    line-height: 1;
-    z-index: 1000;
-    pointer-events: auto !important;
-}
-
-.group-toggle-area .arrow {
-    font-size: 8px;
-    color: var(--gx-red);
-    width: 10px;
-}
-
-.group-header div {
-    display: flex;
-    gap: 4px; 
-}
-
-#tab-list {
-    min-height: 100vh; 
-    contain: layout;
-    content-visibility: auto; 
-    contain-intrinsic-size: 1px 1000px;
-}
-
-.audio-indicator {
-    color: var(--gx-red);
-    margin-left: auto;
-    font-size: 12px;
-    animation: pulse 1.5s infinite;
-}
-
-@keyframes pulse {
-    0% { opacity: 1; }
-    50% { opacity: 0.4; }
-    100% { opacity: 1; }
-}
-
-.global-actions {
-    display: flex;
-    gap: 5px;
-    margin-bottom: 10px;
-}
-
-.btn-global {
-    flex: 1;
-    background: var(--bg-card);
-    border: 1px solid #333;
-    color: white;
-    font-size: 10px;
-    padding: 5px;
-    cursor: pointer;
-    border-radius: 4px;
-}
-
-.btn-global:hover { border-color: var(--gx-red); }
-
-.tab-item {
-    display: flex;
-    align-items: center;
-    padding: 6px 10px;
-    gap: 8px;
-    cursor: pointer;
-    position: relative;
-}
-
-.tab-audio-wrapper {
-    width: 16px; 
-    display: flex;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-.audio-indicator {
-    margin-left: 0; 
-    font-size: 10px;
-}
-
-.tab-title-text {
-    flex: 1; 
-    font-size: 13px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+/* Hibernated (discarded) tab: 💤 marker + subtle dimming. */
+.tab-item.tab-discarded {
+  opacity: 0.72;
 }
 
 .btn-close-tab {
-    background: none;
-    border: none;
-    color: var(--text-dim);
-    cursor: pointer;
-    font-size: 12px;
-    padding: 4px;
-    opacity: 0; 
-    transition: opacity 0.2s, color 0.2s;
-    flex-shrink: 0;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 12px;
+  padding: 4px;
+  opacity: 0;
+  transition: opacity 0.2s, color 0.2s;
+  flex-shrink: 0;
 }
 
 .tab-item:hover .btn-close-tab {
-    opacity: 1; 
+  opacity: 1;
 }
 
 .btn-close-tab:hover {
-    color: var(--gx-red);
+  color: var(--gx-red);
 }
 
-.view-switch {
-    display: flex;
-    background: var(--bg-card);
-    border-radius: 6px;
-    padding: 2px;
-    margin-bottom: 15px;
-    border: 1px solid #333;
+/* --- Tab list ------------------------------------------------------------------------- */
+#tab-list {
+  min-height: 100vh;
+  contain: layout;
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 1000px;
 }
 
-.view-btn {
-    flex: 1;
-    background: none;
-    border: none;
-    color: var(--text-dim);
-    padding: 6px;
-    font-size: 11px;
-    cursor: pointer;
-    border-radius: 4px;
-    transition: 0.2s;
-    font-weight: bold;
-}
-
-.view-btn.active {
-    background: var(--gx-red);
-    color: white;
-}
-
-.group-actions-header {
-    display: flex;
-    gap: 8px;
-    padding: 5px;
-    margin-bottom: 10px;
-}
-
-.btn-small {
-    background: #222;
-    border: 1px solid #444;
-    color: white;
-    padding: 4px 8px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 10px;
-}
-
-.btn-small:hover { border-color: var(--gx-red); }
-
+/* --- Drag & drop -------------------------------------------------------------------------- */
 .drag-over {
-    background: rgba(255, 0, 51, 0.15) !important;
-    border: 1px dashed var(--gx-red) !important;
-}
-
-.btn-global {
-    width: 100%;
-    background: var(--bg-card);
-    border: 1px solid #333;
-    color: var(--gx-red);
-    padding: 10px;
-    margin-bottom: 15px;
-    cursor: pointer;
-    font-weight: bold;
-    border-radius: 4px;
-}
-
-.btn-action.del-group.confirm-mode {
-    background: var(--gx-red);
-    color: white;
-    font-size: 10px;
-    font-weight: 800;
-    padding: 4px 8px;
-    border-radius: 4px;
-    letter-spacing: 0.5px;
-    animation: pulse 1s infinite;
-}
-
-@keyframes pulse {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.05); }
-    100% { transform: scale(1); }
-}
-
-.audio-indicator {
-    color: var(--gx-red);
-    margin-left: auto;
-    font-size: 12px;
-    animation: pulse 1.5s infinite;
-    text-shadow: 0 0 5px var(--gx-red);
-}
-
-.group-actions-header {
-    display: flex; 
-    gap: 5px; 
-    margin-bottom: 10px;
-}
-
-.new-group-input {
-    flex: 1; 
-    padding: 5px; 
-    background: #222; 
-    border: 1px solid #444; 
-    color: white; 
-    font-size: 11px;
-}
-
-#custom-context-menu {
-    position: fixed;
-    width: 180px;
-    max-height: 250px; /* Limite la hauteur du menu */
-    overflow-y: auto;  /* Active le scroll vertical */
-    background: #1a1a1a;
-    border: 1px solid var(--gx-red);
-    border-radius: 4px;
-    z-index: 100000;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.7);
-    padding: 0; /* Nettoyage pour le scroll */
-    font-size: 11px;
-    color: #eee;
-}
-
-/* Style optionnel pour la barre de défilement du menu */
-#custom-context-menu::-webkit-scrollbar {
-    width: 3px;
-}
-#custom-context-menu::-webkit-scrollbar-thumb {
-    background: var(--gx-red);
-}
-
-#confirm-add {
-    color: var(--gx-red);
-    font-weight: bold;
-    cursor: pointer;
-    background: none;
-    border: none;
-    font-size: 16px;
-}
-
-.context-menu-item {
-    padding: 5px 10px;
-    cursor: pointer;
-    transition: background 0.2s;
-}
-
-.context-menu-item:hover {
-    background: #444;
-}
-
-.context-menu-new-group {
-    padding: 5px 10px;
-    cursor: pointer;
-    border-top: 1px solid #444;
-    color: var(--gx-red);
-}
-
-.group-actions-area {
-    margin-left: auto;
-    display: flex;
-    gap: 8px;
-    align-items: center;
-}
-
-#edit-group-name {
-    background: #222;
-    border: 1px solid var(--gx-red);
-    color: white;
-    font-size: 10px;
-    width: 100px;
-}
-
-.group-container[draggable="true"] {
-    cursor: grab;
-}
-
-.group-container[draggable="true"]:active {
-    cursor: grabbing;
+  background: rgba(255, 0, 51, 0.15) !important;
+  border: 1px dashed var(--gx-red) !important;
 }
 
 .group-drag-over {
-    border-top: 2px solid var(--gx-red) !important;
-    background: rgba(255, 0, 51, 0.05);
+  border-top: 2px solid var(--gx-red) !important;
+  background: rgba(255, 0, 51, 0.05);
+}
+
+/* --- Context menu ------------------------------------------------------------------------------ */
+#custom-context-menu {
+  position: fixed;
+  width: 180px;
+  max-height: 250px;
+  overflow-y: auto;
+  background: #1a1a1a;
+  border: 1px solid var(--gx-red);
+  border-radius: 4px;
+  z-index: 100000;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
+  padding: 0;
+  font-size: 11px;
+  color: #eee;
+  scrollbar-color: var(--gx-red) #1a1a1a; /* Firefox equivalent of the webkit thumb below. */
+}
+
+#custom-context-menu::-webkit-scrollbar {
+  width: 3px;
+}
+#custom-context-menu::-webkit-scrollbar-thumb {
+  background: var(--gx-red);
+}
+
+.context-menu-item {
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.context-menu-item:hover {
+  background: #444;
+}
+
+.context-menu-new-group {
+  padding: 5px 10px;
+  cursor: pointer;
+  border-top: 1px solid #444;
+  color: var(--gx-red);
+}
+
+/* --- Inline rename input -------------------------------------------------------------------------- */
+#edit-group-name {
+  background: #222;
+  border: 1px solid var(--gx-red);
+  color: white;
+  font-size: 10px;
+  width: 100px;
+}
+
+/* --- Footer --------------------------------------------------------------------------------------------- */
+.panel-footer {
+  margin-top: 20px;
+  padding: 15px;
+  border-top: 1px solid var(--border);
+  font-size: 10px;
+  color: #666;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.panel-footer a {
+  text-decoration: none;
+}
+
+.panel-footer .footer-author {
+  color: #ff0011;
+  font-weight: bold;
+}
+
+.panel-footer .footer-mail {
+  color: #888;
+  font-style: italic;
+}
+
+/* --- Animations ------------------------------------------------------------------------------------------------ */
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+/* --- Inactive cleanup bar --------------------------------------------------- */
+.cleanup-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  row-gap: 4px;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.cleanup-btn {
+  font-size: 12px;
+}
+
+.cleanup-btn.cleanup-empty {
+  opacity: 0.45;
+}
+
+#inactive-days {
+  width: 46px;
+  padding: 3px 4px;
+  background: #222;
+  border: 1px solid #444;
+  color: white;
+  font-size: 11px;
+}
+
+.cleanup-label {
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+/* --- Permanent group pin ------------------------------------------------------ */
+.btn-action.permanent-on {
+  color: var(--gx-red);
+  text-shadow: 0 0 6px var(--accent-glow);
+}
+
+/* --- Closed members of permanent groups ------------------------------------------- */
+.tab-closed {
+  opacity: 0.55;
+}
+
+.tab-closed:hover {
+  opacity: 0.85;
+}
+
+.tab-reopen-checkbox {
+  accent-color: var(--gx-red);
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* Native mirroring checkbox on virtual group headers. */
+.native-mirror-checkbox {
+  accent-color: var(--gx-red);
+  width: 13px;
+  height: 13px;
+  margin: 0 2px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.native-mirror-checkbox:disabled {
+  cursor: default;
+  opacity: 0.85;
 }
